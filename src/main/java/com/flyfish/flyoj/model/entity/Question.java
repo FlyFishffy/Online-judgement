@@ -16,7 +16,7 @@ public class Question implements Serializable {
     /**
      * id
      */
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /**
@@ -35,7 +35,7 @@ public class Question implements Serializable {
     private String tags;
 
     /**
-     * 题目标案答案
+     * 题目答案
      */
     private String answer;
 

@@ -10,13 +10,14 @@ import java.io.Serializable;
  */
 @Data
 public class QuestionSubmitAddRequest implements Serializable {
+
     /**
      * 编程语言
      */
     private String language;
 
     /**
-     * 提交代码
+     * 用户代码
      */
     private String code;
 

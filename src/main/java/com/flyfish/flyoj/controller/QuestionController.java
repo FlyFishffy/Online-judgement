@@ -10,17 +10,16 @@ import com.flyfish.flyoj.common.ResultUtils;
 import com.flyfish.flyoj.constant.UserConstant;
 import com.flyfish.flyoj.exception.BusinessException;
 import com.flyfish.flyoj.exception.ThrowUtils;
-import com.flyfish.flyoj.model.dto.question.QuestionAddRequest;
-import com.flyfish.flyoj.model.dto.question.QuestionEditRequest;
-import com.flyfish.flyoj.model.dto.question.QuestionQueryRequest;
-import com.flyfish.flyoj.model.dto.question.QuestionUpdateRequest;
+import com.flyfish.flyoj.model.dto.question.*;
 import com.flyfish.flyoj.model.entity.Question;
 import com.flyfish.flyoj.model.entity.User;
 import com.flyfish.flyoj.model.vo.QuestionVO;
 import com.flyfish.flyoj.service.QuestionService;
 import com.flyfish.flyoj.service.UserService;
+import com.google.gson.Gson;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -41,6 +40,8 @@ public class QuestionController {
     @Resource
     private UserService userService;
 
+    private final static Gson GSON = new Gson();
+
     // region 增删改查
 
     /**
@@ -59,7 +60,15 @@ public class QuestionController {
         BeanUtils.copyProperties(questionAddRequest, question);
         List<String> tags = questionAddRequest.getTags();
         if (tags != null) {
-            question.setTags(JSONUtil.toJsonStr(tags));
+            question.setTags(GSON.toJson(tags));
+        }
+        List<JudgeCase> judgeCase = questionAddRequest.getJudgeCase();
+        if (judgeCase != null) {
+            question.setJudgeCase(GSON.toJson(judgeCase));
+        }
+        JudgeConfig judgeConfig = questionAddRequest.getJudgeConfig();
+        if (judgeConfig != null) {
+            question.setJudgeConfig(GSON.toJson(judgeConfig));
         }
         questionService.validQuestion(question, true);
         User loginUser = userService.getLoginUser(request);
@@ -71,6 +80,7 @@ public class QuestionController {
         long newQuestionId = question.getId();
         return ResultUtils.success(newQuestionId);
     }
+
 
     /**
      * 删除
@@ -115,6 +125,14 @@ public class QuestionController {
         if (tags != null) {
             question.setTags(JSONUtil.toJsonStr(tags));
         }
+        List<JudgeCase> judgeCase = questionUpdateRequest.getJudgeCase();
+        if (judgeCase != null) {
+            question.setJudgeCase(GSON.toJson(judgeCase));
+        }
+        JudgeConfig judgeConfig = questionUpdateRequest.getJudgeConfig();
+        if (judgeConfig != null) {
+            question.setJudgeConfig(GSON.toJson(judgeConfig));
+        }
         // 参数校验
         questionService.validQuestion(question, false);
         long id = questionUpdateRequest.getId();
@@ -127,7 +145,6 @@ public class QuestionController {
 
     /**
      * 根据 id 获取
-     *
      * @param id
      * @return
      */
@@ -222,6 +239,14 @@ public class QuestionController {
         List<String> tags = questionEditRequest.getTags();
         if (tags != null) {
             question.setTags(JSONUtil.toJsonStr(tags));
+        }
+        List<JudgeCase> judgeCase = questionEditRequest.getJudgeCase();
+        if (judgeCase != null) {
+            question.setJudgeCase(GSON.toJson(judgeCase));
+        }
+        JudgeConfig judgeConfig = questionEditRequest.getJudgeConfig();
+        if (judgeConfig != null) {
+            question.setJudgeConfig(GSON.toJson(judgeConfig));
         }
         // 参数校验
         questionService.validQuestion(question, false);

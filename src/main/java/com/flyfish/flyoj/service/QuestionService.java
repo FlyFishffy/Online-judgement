@@ -15,6 +15,8 @@ import javax.servlet.http.HttpServletRequest;
 * @createDate 2025-07-01 17:06:27
 */
 public interface QuestionService extends IService<Question> {
+
+
     /**
      * 校验
      *
@@ -48,4 +50,5 @@ public interface QuestionService extends IService<Question> {
      * @return
      */
     Page<QuestionVO> getQuestionVOPage(Page<Question> questionPage, HttpServletRequest request);
+
 }

@@ -1,11 +1,15 @@
 package com.flyfish.flyoj.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.flyfish.flyoj.common.BaseResponse;
 import com.flyfish.flyoj.common.ErrorCode;
 import com.flyfish.flyoj.common.ResultUtils;
 import com.flyfish.flyoj.exception.BusinessException;
 import com.flyfish.flyoj.model.dto.questionsubmit.QuestionSubmitAddRequest;
+import com.flyfish.flyoj.model.dto.questionsubmit.QuestionSubmitQueryRequest;
+import com.flyfish.flyoj.model.entity.QuestionSubmit;
 import com.flyfish.flyoj.model.entity.User;
+import com.flyfish.flyoj.model.vo.QuestionSubmitVO;
 import com.flyfish.flyoj.service.QuestionSubmitService;
 import com.flyfish.flyoj.service.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +25,7 @@ import javax.servlet.http.HttpServletRequest;
  * 题目提交接口
  */
 @RestController
-@RequestMapping("/question_thumb")
+@RequestMapping("/question_submit")
 @Slf4j
 public class QuestionSubmitController {
 
@@ -40,14 +44,30 @@ public class QuestionSubmitController {
      */
     @PostMapping("/")
     public BaseResponse<Long> doQuestionSubmit(@RequestBody QuestionSubmitAddRequest questionSubmitAddRequest,
-                                                  HttpServletRequest request) {
+                                               HttpServletRequest request) {
         if (questionSubmitAddRequest == null || questionSubmitAddRequest.getQuestionId() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
-        // 登录才能点赞
         final User loginUser = userService.getLoginUser(request);
         long questionSubmitId = questionSubmitService.doQuestionSubmit(questionSubmitAddRequest, loginUser);
         return ResultUtils.success(questionSubmitId);
     }
 
+
+    /**
+     * 分页获取题目提交列表
+     * @param questionSubmitQueryRequest
+     * @param request
+     * @return
+     */
+    @PostMapping("/list/page")
+    public BaseResponse<Page<QuestionSubmitVO>> listQuestionSubmitByPage(@RequestBody QuestionSubmitQueryRequest questionSubmitQueryRequest,
+                                                                   HttpServletRequest request) {
+        int current = questionSubmitQueryRequest.getCurrent();
+        int pageSize = questionSubmitQueryRequest.getPageSize();
+        Page<QuestionSubmit> questionSubmitPage = questionSubmitService.page(new Page<>(current, pageSize),
+                questionSubmitService.getQueryWrapper(questionSubmitQueryRequest));
+        User loginUser = userService.getLoginUser(request);
+        return ResultUtils.success(questionSubmitService.getQuestionSubmitVOPage(questionSubmitPage, loginUser));
+    }
 }
